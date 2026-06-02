@@ -24,4 +24,5 @@ Then merge `agents.snippet.json`'s `agents` block into `~/.config/opencode/oh-my
 
 - **v0 = prose-only enforcement, no hooks.** Gates are disposition, enforced by the orchestrator/agent prompts and the human at the intent gate. v1 (companion plugin) adds mechanical enforcement — see the spec §4–§5.6.
 - **Reviewer model must differ from the implementer** (fixer). Default: `openai/gpt-5.4-mini` reviewer vs `kimi-for-coding` fixer.
+- **Reviewer read-only is prompt-enforced** in v0 (the prompt forbids writes; the probe confirmed read-only behavior) — not a hard config tool-gate. Hard tool-gating is a v1 item (omo custom-agent config exposes no `tools` field; needs an opencode permission mechanism).
 - Secrets live only in the user's live `oh-my-opencode-slim.json`, never here — this dir stores only the `agents` snippet, not the full config.

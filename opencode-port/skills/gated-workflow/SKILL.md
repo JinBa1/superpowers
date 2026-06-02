@@ -28,4 +28,4 @@ The disciplined path for implementation work. Sequences the gate skills + specia
 
 ## Invocation
 
-The orchestrator follows this workflow for implementation requests (directed by its append-prompt). The user may also invoke explicitly ("use the gated workflow") or opt out ("quick, no gates") for throwaway work.
+The orchestrator follows this workflow for every implementation request (directed by its append-prompt) and **never decides on its own to skip the gates**. Only an explicit user instruction can waive them for a specific throwaway task ("skip gates for this") — and only for the work the user designates. Absent that instruction, gates apply.

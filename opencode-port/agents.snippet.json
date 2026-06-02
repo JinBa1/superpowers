@@ -4,7 +4,8 @@
       "model": "openai/gpt-5.4-mini",
       "mcps": [],
       "skills": [],
-      "displayName": "Reviewer"
+      "displayName": "Reviewer",
+      "orchestratorPrompt": "Use @reviewer only for per-task code review (working-tree diff vs the task plan). It is prompt-enforced read-only and returns a PASS/FIX/DIVERGENCE verdict."
     }
   }
 }

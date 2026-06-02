@@ -79,7 +79,7 @@ Per spec §5.4. Model **≠ fixer**.
 - [ ] **Step 3: Write `reviewer.md`** — oracle wrapper (Role/Capabilities/Behavior/Constraints, READ-ONLY, `READONLY_FILE_OPERATIONS_RULES`, file:line, concise) MINUS oracle's architecture/debug scope; PLUS the checklist from `skills/requesting-code-review/code-reviewer.md` + `subagent-driven-development/code-quality-reviewer-prompt.md`; explicit rails (checklist not "judgment"); scope-boundary ("screen diff vs plan; flag divergence/bugs/test-gaps; do NOT propose architecture — defer to oracle"); independence lines ("treat the diff as authoritative, not the implementer's summary; you have no prior reviewer's verdict").
 - [ ] **Step 4: Set the `description`** to mirror the scope-boundary (for orchestrator routing).
 
-**Verification:** launch opencode; dispatch `@reviewer` on a trivial 1-line diff with a fake plan; confirm (a) it runs on the non-kimi model, (b) returns the structured `Approved | Issues` verdict, (c) cannot edit files.
+**Verification:** launch opencode; dispatch `@reviewer` on a trivial 1-line diff with a fake plan; confirm (a) it runs on the non-kimi model, (b) returns the structured `PASS | FIX | DIVERGENCE` verdict, (c) cannot edit files.
 
 ---
 

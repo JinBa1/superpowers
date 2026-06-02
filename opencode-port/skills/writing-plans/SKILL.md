@@ -31,8 +31,9 @@ def test_behavior():
 - [ ] Step 2: Run it, confirm it fails
 - [ ] Step 3: Minimal implementation (show the code)
 - [ ] Step 4: Run the test, confirm pass
-- [ ] Step 5: Commit
 ````
+
+> **Commit timing:** do NOT commit inside the task. Commit only **after** the per-task `@reviewer` review passes (gated-workflow step 3c) and final verification — so the per-task review runs on the uncommitted working-tree diff.
 
 ## No placeholders
 

@@ -17,17 +17,22 @@ Dispatch an independent reviewer to catch issues before they cascade. The review
 
 The reviewer agents carry their own checklist and output format. Your dispatch passes **only the artifact + a neutral goal**. Do **not** add leading questions ("consider whether X is appropriate", "check the typos") — that biases the review. Let the reviewer decide what matters.
 
-1. Get the range:
+1. Determine the review target. Per-task work is usually **uncommitted** at review time (commit comes after review, not during the task). Capture the task's start ref **before** `@fixer` implements:
    ```
-   BASE=$(git rev-parse HEAD~1)   # or the task's start commit, or origin/main
-   HEAD=$(git rev-parse HEAD)
+   TASK_START=$(git rev-parse HEAD)   # before implementation begins
    ```
+   At review time the target is the working-tree diff since then, **including untracked files**:
+   ```
+   git diff "$TASK_START"        # tracked changes (staged + unstaged)
+   git status --porcelain        # list untracked files — the reviewer reads them directly
+   ```
+   (If the task was already committed, use `git diff "$TASK_START"..HEAD`. For the holistic pass, use the branch base / origin/main.)
 2. Dispatch neutrally:
-   > `@reviewer` Review the diff `<BASE>..<HEAD>` against the plan for this task (`<plan path or task id>`). Read the diff yourself.
+   > `@reviewer` Review the working-tree changes since `<TASK_START>` (run `git diff <TASK_START>`, and read any untracked files) against the plan for this task (`<task id / plan path>`). Read the changes yourself.
 
    Holistic pass:
-   > `@oracle` Review the full implementation diff `<BASE>..<HEAD>` against the plan (`<path>`).
-3. Pass the **plan / task reference** so the reviewer can check alignment. Do **not** paste your own summary of what you did as authoritative — the reviewer reads the diff as the source of truth.
+   > `@oracle` Review the full implementation diff (`git diff <branch-base>..HEAD`) against the plan (`<path>`).
+3. Pass the **plan / task reference** so the reviewer can check alignment; the working-tree/diff is the source of truth — do **not** paste your own summary as authoritative. Verification already ran in the prior step (the mechanical gate), so the reviewer judges code quality + plan-alignment, **not** whether tests executed.
 
 ## Act on the verdict
 

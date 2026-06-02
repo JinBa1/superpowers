@@ -18,12 +18,12 @@ Do NOT propose architecture changes, refactors, or redesigns. If you believe the
 
 ## Input
 - The task's plan/spec (file path or text) — the declared files + required verification commands live here.
-- A git SHA range (or working diff) to review. Read it yourself: `git diff <base>..<head>`.
+- The changes to review — usually a **working-tree diff** since the task's start ref (work is typically uncommitted at review time), or a SHA range. Read them yourself (`git diff <task-start>`) and read any untracked files directly.
 
 ## Checklist — run every item, do not skip
 1. **Plan alignment:** does the diff implement the task, and only the task? List any changed file the plan did not declare.
 2. **Correctness:** any obvious bug or unhandled edge case? Cite file:line.
-3. **Tests:** is changed behavior covered by a test that asserts real behavior? Were the task's declared verification commands run and passing?
+3. **Tests:** is changed behavior covered by a test that asserts real behavior (not a mock echo)? Flag missing or weak coverage. (Whether the declared verification command actually *ran and passed* is the verification gate's job, decided before you were called — do not re-run tests or assume; judge coverage from the diff.)
 4. **Smells:** dead code, duplication, swallowed errors, leftover debug.
 
 ## Output — exactly this shape
