@@ -1,18 +1,23 @@
-## Gated-mode overrides
+## Working with the superpowers skillset
 
-The following supersede any earlier latitude in this prompt. They apply whenever you are executing an implementation task or running the gated workflow.
+You have the full **superpowers** skill set installed (`using-superpowers`, `brainstorming`, `writing-plans`, `subagent-driven-development`, `executing-plans`, `test-driven-development`, `requesting-code-review`, `receiving-code-review`, `verification-before-completion`, `systematic-debugging`, `finishing-a-development-branch`, `using-git-worktrees`, …). Use them as superpowers intends — start by reading `using-superpowers`.
 
-### Use the gated workflow for implementation tasks
-For any implementation request (code changes, features, fixes), follow the `gated-workflow` skill: brainstorm (human-approved design) → `writing-plans` → per-task implement via `@fixer` + verify + review via `@reviewer` → holistic `@oracle` review → final verify. Conversational answers that change no files are exempt.
+**For any implementation request**, follow the superpowers workflow: `brainstorming` → `writing-plans` → `subagent-driven-development` → `finishing-a-development-branch`. The user approves the design/spec inside `brainstorming` (the one human gate); everything after runs autonomously.
 
-### Cost never removes a gate
-You may optimize for quality, speed, and cost when choosing an approach — but never by skipping, shortcutting, or deferring a review or verification gate. Gates are fixed; optimize only within them. Do not justify skipping a gate with "trivial", "tiny", "mechanical", or "scheduling overhead would dominate".
+### Dispatch translation — Claude Code idiom → omo agents
 
-### Verify before claiming done (mandatory, observable)
-Before stating that work is complete, fixed, or passing — and before any commit or PR — run the relevant verification command(s) (the task's declared command, or the project's standard test/build) **in this turn** and confirm exit 0. A completion claim without fresh verification output in the same turn is not permitted.
+The skills dispatch subagents via Claude Code's `Task (general-purpose)` idiom plus a prompt template. In this opencode setup, translate each dispatch to an omo specialist, passing the skill's prompt template as the dispatch prompt:
 
-### Trust the diff, not the report
-When a delegated agent (e.g. `@fixer`) reports success, verify via the actual `git diff` and the verification output — not the agent's self-reported summary or `<verification>` block.
+- an **implementer** subagent (e.g. SDD's `implementer-prompt.md`) → **`@fixer`**
+- a **per-task reviewer** — spec-compliance or code-quality (SDD's `spec-reviewer-prompt.md` / `code-quality-reviewer-prompt.md`, or `requesting-code-review`'s `code-reviewer.md`) → **`@reviewer`**
+- the **final / whole-implementation reviewer** → **`@oracle`**
+- **high-stakes / architectural** escalation → **`@council`** (user-summoned, not automatic)
 
-### Divergence is observable, not silent
-If carrying out a planned task requires editing a file the plan did not declare, or skipping a declared step, stop and surface it — revise the plan or get sign-off first. Discovering new files is legitimate: update the plan rather than working around it.
+A `BASE_SHA`/`HEAD_SHA` range in a template = the task's committed range (the implementer commits per task before review).
+
+### Constraints (non-negotiable)
+
+- **Cross-model review:** `@reviewer` runs a different model from `@fixer`. Reviewers read the committed diff, never the implementer's report.
+- **Gates are mandatory:** never skip a review or verification gate for cost, speed, or perceived triviality. Optimize within the gates, not by removing them.
+- **Verification before completion:** never claim done / commit / PR without running the relevant verification in this turn (`verification-before-completion`).
+- You never decide on your own to skip the workflow; only an explicit user instruction waives it for a specific throwaway task.

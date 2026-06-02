@@ -1,48 +1,103 @@
 ---
 name: requesting-code-review
-description: Dispatch independent cross-model reviewers per task (spec-compliance then code-quality) and a holistic review before finishing. Per-task reviews go to @reviewer; the whole-implementation review goes to @oracle. Faithful to superpowers' two-stage per-task review.
+description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
 ---
 
 # Requesting Code Review
 
-Dispatch an independent reviewer to catch issues before they cascade. The reviewer is a **different model** from the implementer and receives the **committed diff + the task spec** — never your reasoning trace, and never trusting the implementer's report (it reads the actual code).
+Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history. This keeps the reviewer focused on the work product, not your thought process, and preserves your own context for continued work.
 
-## Review topology — superpowers two-stage, on the committed diff
+**Core principle:** Review early, review often.
 
-`@fixer` commits each task before review. Then, per task, in order:
-- **Stage 1 — Spec-compliance** (`@reviewer`): built exactly the task — nothing missing, extra, or misunderstood? Mandatory. Must pass before stage 2.
-- **Stage 2 — Code-quality** (`@reviewer`): correctness, tests, structure, smells. Mandatory. Only after spec-compliance passes.
-- **Whole implementation** (all tasks done): **`@oracle`** holistic review. Mandatory.
-- **High-stakes** (architecture-critical merge): the user may summon **`@council`**. Not auto-triggered.
+## When to Request Review
 
-Each stage loops: reviewer finds issues → `@fixer` fixes → re-review until clean.
+**Mandatory:**
+- After each task in subagent-driven development
+- After completing major feature
+- Before merge to main
 
-## How to dispatch — thin, neutral, on the committed range
+**Optional but valuable:**
+- When stuck (fresh perspective)
+- Before refactoring (baseline check)
+- After fixing complex bug
 
-The reviewer carries its own checklist. Pass **only the artifact + a neutral goal** — no leading questions.
+## How to Request
 
-1. Get the committed range. `BASE` = the commit before this task began (capture it before dispatching `@fixer`, or use `HEAD~1` if the task is a single commit); `HEAD` = the current commit (after `@fixer` committed):
-   ```
-   BASE=<commit before the task>     # e.g. captured before implementation, or HEAD~1
-   HEAD=$(git rev-parse HEAD)
-   ```
-2. Dispatch, in order:
-   > **Stage 1** — `@reviewer` Spec-compliance review of `git diff <BASE>..<HEAD>` against the task spec (`<task id / plan path>`). Built exactly the task — missing / extra / misunderstanding? Read the committed code, not my report.
+**1. Get git SHAs:**
+```bash
+BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
+HEAD_SHA=$(git rev-parse HEAD)
+```
 
-   > **Stage 2** (after Stage 1 passes) — `@reviewer` Code-quality review of `git diff <BASE>..<HEAD>` (correctness, tests, structure, smells).
+**2. Dispatch code reviewer subagent:**
 
-   Holistic (after all tasks):
-   > `@oracle` Review the full implementation diff `git diff <branch-base>..HEAD` against the plan (`<path>`).
-3. Pass the **task spec / plan reference** so the reviewer can check alignment. The committed diff is the source of truth — do **not** paste your own summary as authoritative.
+Use Task tool with `general-purpose` type, fill template at `code-reviewer.md`
 
-## Act on the verdict
+**Placeholders:**
+- `{DESCRIPTION}` - Brief summary of what you built
+- `{PLAN_OR_REQUIREMENTS}` - What it should do
+- `{BASE_SHA}` - Starting commit
+- `{HEAD_SHA}` - Ending commit
 
-- **Spec-compliance ❌ (missing/extra/misunderstanding)** → `@fixer` fixes → re-run Stage 1. Don't proceed to Stage 2 until ✅.
-- **Code-quality issues** → fix Critical + Important → re-review.
-- Don't argue valid technical feedback; if the reviewer is genuinely wrong, reply with the code/test that proves it.
+**3. Act on feedback:**
+- Fix Critical issues immediately
+- Fix Important issues before proceeding
+- Note Minor issues for later
+- Push back if reviewer is wrong (with reasoning)
 
-## Independence (non-negotiable)
+## Example
 
-- Reviewer model ≠ implementer model (configured: `@reviewer` = gpt-5.4-mini, `@fixer` = kimi).
-- The reviewer reads the committed code, not your reasoning or the implementer's report.
-- Do not relay a prior reviewer's verdict into a new review.
+```
+[Just completed Task 2: Add verification function]
+
+You: Let me request code review before proceeding.
+
+BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
+HEAD_SHA=$(git rev-parse HEAD)
+
+[Dispatch code reviewer subagent]
+  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
+  PLAN_OR_REQUIREMENTS: Task 2 from docs/superpowers/plans/deployment-plan.md
+  BASE_SHA: a7981ec
+  HEAD_SHA: 3df7661
+
+[Subagent returns]:
+  Strengths: Clean architecture, real tests
+  Issues:
+    Important: Missing progress indicators
+    Minor: Magic number (100) for reporting interval
+  Assessment: Ready to proceed
+
+You: [Fix progress indicators]
+[Continue to Task 3]
+```
+
+## Integration with Workflows
+
+**Subagent-Driven Development:**
+- Review after EACH task
+- Catch issues before they compound
+- Fix before moving to next task
+
+**Executing Plans:**
+- Review after each task or at natural checkpoints
+- Get feedback, apply, continue
+
+**Ad-Hoc Development:**
+- Review before merge
+- Review when stuck
+
+## Red Flags
+
+**Never:**
+- Skip review because "it's simple"
+- Ignore Critical issues
+- Proceed with unfixed Important issues
+- Argue with valid technical feedback
+
+**If reviewer wrong:**
+- Push back with technical reasoning
+- Show code/tests that prove it works
+- Request clarification
+
+See template at: requesting-code-review/code-reviewer.md
