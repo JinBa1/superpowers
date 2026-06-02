@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Deploy the client-side opencode-port into ~/.config/opencode/.
 #
-# Skills are NOT copied here — they ship verbatim via the superpowers opencode
-# plugin (added to the `plugin` arrays below). This script only deploys the
+# Skills are NOT copied here — the superpowers opencode plugin registers this
+# repo's curated opencode-port/skills tree. This script only deploys the
 # omo-slim prompt overrides; the plugin entry + agents snippet are one-time
 # manual edits (printed as reminders).
 set -euo pipefail
@@ -25,10 +25,10 @@ One-time manual steps (deploy.sh does not edit JSON configs):
      $DEST/tui.json        -> "plugin": [ ..., "$PLUGIN" ]
    (tui.json keeps its own plugin array; if you only edit opencode.json the
    TUI will not load the plugin — same gotcha as the omo version pin.)
-   This registers all 14 superpowers skills verbatim (config.skills.paths)
-   and auto-injects 'using-superpowers' into the first user message each
-   session. Do NOT also file-copy the skills into $DEST/skills/ — that would
-   duplicate the plugin-registered set.
+   This registers the curated opencode-port/skills tree (config.skills.paths)
+   and auto-injects 'using-superpowers' plus the omo routing adapter into the
+   first user message each session. Do NOT also file-copy the skills into
+   $DEST/skills/ — that would duplicate the plugin-registered set.
 
 2. Merge the 'agents' block from
      $SRC/agents.snippet.json

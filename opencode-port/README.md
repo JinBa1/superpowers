@@ -1,24 +1,23 @@
-# opencode-port — client-side adaptation of superpowers for oh-my-opencode-slim
+# opencode-port — curated superpowers skillset for oh-my-opencode-slim
 
-A **faithful** port: the 14 superpowers skills install **verbatim** via the
-official superpowers opencode plugin; the **only** adaptation lives in this
-client-side layer, which tells `oh-my-opencode-slim` (omo) how to drive
-superpowers. Nothing in the skills themselves is edited.
+A curated OpenCode/oh-my-opencode-slim (omo) port of superpowers. The plugin
+registers `opencode-port/skills/` as the skill root and injects
+`omo-routing-adapter.md` at session start. Root `skills/` stay as the upstream
+superpowers source; this directory contains the omo-aware adaptation.
 
 The adaptation is two things:
-1. **Agent-gated review** — superpowers' subagent dispatches route to omo
-   specialists across models: per-task reviewer → `@reviewer` (cheap, a
-   different model from the implementer), holistic → `@oracle`, high-stakes →
-   `@council`. The one **human** gate (intent/design approval) stays inside
-   `brainstorming`.
-2. **Routing without touching the skills** — the skills stay verbatim; the
-   "which omo agent reviews" decision lives here, in the orchestrator prompt
-   append, so the orchestrator is inclined to route correctly.
+1. **Curated role-based skills** — selected workflow skills are adapted to
+   name roles (`context researcher`, `bounded implementer`, `per-task
+   reviewer`, etc.) instead of hard-coding omo agent names.
+2. **Plugin-injected omo adapter** — `omo-routing-adapter.md` is the canonical
+   role-to-agent map: bounded implementer -> `@fixer`, frontend implementer ->
+   `@designer`, per-task reviewer -> `@reviewer`, holistic reviewer ->
+   `@oracle`, high-stakes advisor -> `@council`.
 
-## How skills are delivered (NOT from this dir)
+## How Skills Are Delivered
 
-Skills ship via the superpowers opencode plugin, added to **both** plugin
-arrays in `~/.config/opencode/`:
+Skills ship via the superpowers opencode plugin, added to **both** plugin arrays
+in `~/.config/opencode/`:
 
 ```json
 // opencode.json AND tui.json
@@ -26,22 +25,23 @@ arrays in `~/.config/opencode/`:
 ```
 
 The plugin (`.opencode/plugins/superpowers.js` in the superpowers repo):
-- `config` hook → pushes the repo's `skills/` onto `config.skills.paths` (all
-  14 skills discovered verbatim, no file copies);
+- `config` hook -> pushes `opencode-port/skills/` onto `config.skills.paths`
+  when this curated tree exists, falling back to root `skills/` only for
+  non-curated package layouts;
 - `experimental.chat.messages.transform` hook → injects `using-superpowers`
-  (+ a `Task → @mention` tool-mapping) into the first user message each session
-  — the opencode equivalent of Claude Code's SessionStart auto-load.
+  plus `omo-routing-adapter.md` into the first user message each session.
 
-`#main` tracks the fork's `main` (currently a verbatim mirror); bump it when you
-pull upstream. Point it at `obra/superpowers.git` instead for upstream-direct.
+For testing this feature branch before merge, point the plugin URL at
+`#feat/omo-slim-superpowers-gates` after pushing the branch. After merge, use
+`#main`.
 
-## This dir (client adaptation only)
+## This Dir
 
+- **`skills/`** -> curated skill tree registered by the plugin.
+- **`omo-routing-adapter.md`** -> canonical role-to-agent mapping and delegation thresholds.
 - **`oh-my-opencode-slim/`** → `~/.config/opencode/oh-my-opencode-slim/` (omo file-based prompt overrides)
-  - `orchestrator_append.md` — appended to the orchestrator prompt: run the
-    superpowers workflow; translate `Task(general-purpose)` dispatches → omo
-    agents (implementer→`@fixer`, per-task reviewer→`@reviewer`, holistic→
-    `@oracle`, high-stakes→`@council`); cross-model + mandatory-gate constraints.
+  - `orchestrator_append.md` — reinforces that the injected routing adapter is
+    the source of truth and that superpowers gates are mandatory.
   - `fixer_append.md` — appended to the fixer (implementer): always run the
     task's declared verification before reporting completion.
   - `reviewer.md` — full prompt for the custom `@reviewer` agent: generic
@@ -61,15 +61,13 @@ Then do the two one-time manual edits deploy.sh prints: add the plugin entry to
 `opencode.json` **and** `tui.json`, and merge `agents.snippet.json`'s `agents`
 block into `oh-my-opencode-slim.json`. Restart opencode; `bunx
 oh-my-opencode-slim@beta doctor` should pass and "Tell me about your
-superpowers" should list the skills.
+superpowers" should list the curated skills.
 
 ## Notes
 
-- **v0 = prose-only gate enforcement, no enforcement hooks.** The superpowers
-  plugin's hooks only handle skill *loading*; the review/verification *gates*
-  are prose (skill bodies + the prompt appends). v1 may add mechanical
-  enforcement, scoped by what v0 leaks. See the design spec and v0 plan in
-  `../docs/superpowers/`.
+- **v0 = prose-only gate enforcement, no enforcement hooks.** The plugin's hooks
+  load skills and inject the bootstrap/adapter; review and verification gates
+  are still prose. v1 may add mechanical enforcement, scoped by what v0 leaks.
 - **Reviewer model must differ from the implementer** (fixer). Default:
   `openai/gpt-5.4-mini` reviewer vs `kimi-for-coding` fixer.
 - **Reviewer read-only is prompt-enforced** in v0 (the prompt forbids writes;

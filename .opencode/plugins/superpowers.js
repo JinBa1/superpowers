@@ -51,12 +51,29 @@ const normalizePath = (p, homeDir) => {
 // once eliminates redundant fs.existsSync + fs.readFileSync + regex work on
 // every agent step.  See #1202 for the full analysis.
 let _bootstrapCache = undefined; // undefined = not yet loaded, null = file missing
+let _routingAdapterCache = undefined; // undefined = not yet loaded, null = file missing
 
 export const SuperpowersPlugin = async ({ client, directory }) => {
   const homeDir = os.homedir();
-  const superpowersSkillsDir = path.resolve(__dirname, '../../skills');
+  const packageRoot = path.resolve(__dirname, '../..');
+  const defaultSkillsDir = path.join(packageRoot, 'skills');
+  const curatedSkillsDir = path.join(packageRoot, 'opencode-port', 'skills');
+  const superpowersSkillsDir = fs.existsSync(curatedSkillsDir)
+    ? curatedSkillsDir
+    : defaultSkillsDir;
+  const omoRoutingAdapterPath = path.join(packageRoot, 'opencode-port', 'omo-routing-adapter.md');
   const envConfigDir = normalizePath(process.env.OPENCODE_CONFIG_DIR, homeDir);
   const configDir = envConfigDir || path.join(homeDir, '.config/opencode');
+
+  const getRoutingAdapterContent = () => {
+    if (_routingAdapterCache !== undefined) return _routingAdapterCache;
+    if (!fs.existsSync(omoRoutingAdapterPath)) {
+      _routingAdapterCache = null;
+      return null;
+    }
+    _routingAdapterCache = fs.readFileSync(omoRoutingAdapterPath, 'utf8').trim();
+    return _routingAdapterCache;
+  };
 
   // Helper to generate bootstrap content (cached after first call)
   const getBootstrapContent = () => {
@@ -82,6 +99,8 @@ When skills reference tools you don't have, substitute OpenCode equivalents:
 
 Use OpenCode's native \`skill\` tool to list and load skills.`;
 
+    const omoRoutingAdapter = getRoutingAdapterContent();
+
     _bootstrapCache = `<EXTREMELY_IMPORTANT>
 You have superpowers.
 
@@ -90,6 +109,8 @@ You have superpowers.
 ${content}
 
 ${toolMapping}
+
+${omoRoutingAdapter ? omoRoutingAdapter : ''}
 </EXTREMELY_IMPORTANT>`;
 
     return _bootstrapCache;

@@ -31,6 +31,8 @@ fs.readFileSync = function (...args) {
 const mod = await import(pathToFileURL(pluginPath).href);
 const plugin = await mod.SuperpowersPlugin({ client: {}, directory: '.' });
 const transform = plugin['experimental.chat.messages.transform'];
+const config = {};
+await plugin.config(config);
 
 const firstOutput = makeOutput(`${scenario} bootstrap first step`);
 await transform({}, firstOutput);
@@ -44,10 +46,14 @@ const result = {
   scenario,
   firstBootstrapParts: countBootstrapParts(firstOutput),
   secondBootstrapParts: countBootstrapParts(secondOutput),
+  firstBootstrapHasAdapter: getBootstrapText(firstOutput).includes('Omo Routing Adapter for Superpowers'),
   firstReadCount: afterFirst.readCount,
   secondReadCount: afterSecond.readCount,
   firstExistsCount: afterFirst.existsCount,
   secondExistsCount: afterSecond.existsCount,
+  registeredCuratedSkillsPath: (config.skills?.paths || []).some(
+    (skillsPath) => String(skillsPath).replaceAll('\\', '/').endsWith('/opencode-port/skills')
+  ),
 };
 
 const failures = scenario === 'present'
@@ -83,10 +89,22 @@ function countBootstrapParts(output) {
   ).length;
 }
 
+function getBootstrapText(output) {
+  return output.messages[0].parts.find(
+    (part) => part.type === 'text' && part.text.includes('EXTREMELY_IMPORTANT')
+  )?.text || '';
+}
+
 function assertPresentBootstrap(result) {
   const failures = [];
   if (result.firstBootstrapParts !== 1) {
     failures.push(`expected first transform to inject one bootstrap part, got ${result.firstBootstrapParts}`);
+  }
+  if (!result.firstBootstrapHasAdapter) {
+    failures.push('expected bootstrap to include the omo routing adapter');
+  }
+  if (!result.registeredCuratedSkillsPath) {
+    failures.push('expected config hook to register opencode-port/skills');
   }
   if (result.secondBootstrapParts !== 1) {
     failures.push(`expected second transform to inject one bootstrap part, got ${result.secondBootstrapParts}`);
@@ -107,6 +125,9 @@ function assertMissingBootstrap(result) {
   const failures = [];
   if (result.firstBootstrapParts !== 0) {
     failures.push(`expected no bootstrap when SKILL.md is missing, got ${result.firstBootstrapParts}`);
+  }
+  if (!result.registeredCuratedSkillsPath) {
+    failures.push('expected config hook to keep registering opencode-port/skills even when bootstrap file is missing');
   }
   if (result.secondBootstrapParts !== 0) {
     failures.push(`expected no bootstrap on second missing-file transform, got ${result.secondBootstrapParts}`);
