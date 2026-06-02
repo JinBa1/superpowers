@@ -5,7 +5,7 @@
       "mcps": [],
       "skills": [],
       "displayName": "Reviewer",
-      "orchestratorPrompt": "Use @reviewer only for per-task code review (working-tree diff vs the task plan). It is prompt-enforced read-only and returns a PASS/FIX/DIVERGENCE verdict."
+      "orchestratorPrompt": "Use @reviewer for per-task code review on the committed diff vs the task spec — spec-compliance first, then code-quality. It is prompt-enforced read-only."
     }
   }
 }

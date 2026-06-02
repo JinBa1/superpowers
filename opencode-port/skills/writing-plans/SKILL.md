@@ -9,11 +9,11 @@ Write a comprehensive implementation plan: which files each task touches, the ac
 
 **Save to:** `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`
 
-## Per-task schema (required — the gated workflow + reviewer + verification gate read this)
+## Per-task schema (required — the gated workflow + reviewers + verification gate read this)
 
 Every task MUST declare:
-- **Files** — exact paths to create/modify, as an explicit **allowed-files list**. The divergence rule checks edits against this. Discovering a new file later means *revise the plan*, not work around it.
-- **Verify** — the exact verification command(s) that prove the task done (e.g. `pytest tests/x_test.py -v`) + expected result. The verification gate runs only these.
+- **Files** — exact paths to create/modify, as an explicit **allowed-files list**. The spec-compliance review checks for changes outside this. Discovering a new file later means *revise the plan*, not work around it.
+- **Verify** — the exact verification command(s) that prove the task done (e.g. `pytest tests/x_test.py -v`) + expected result. The implementer runs these (and they must pass) before committing.
 - **Task ID** — stable id for tracking and review reference.
 
 ## Task structure
@@ -31,9 +31,10 @@ def test_behavior():
 - [ ] Step 2: Run it, confirm it fails
 - [ ] Step 3: Minimal implementation (show the code)
 - [ ] Step 4: Run the test, confirm pass
+- [ ] Step 5: Commit
 ````
 
-> **Commit timing:** do NOT commit inside the task. Commit only **after** the per-task `@reviewer` review passes (gated-workflow step 3c) and final verification — so the per-task review runs on the uncommitted working-tree diff.
+The per-task review runs **after** this commit, on the committed diff (gated-workflow step 3).
 
 ## No placeholders
 
@@ -48,8 +49,8 @@ After writing the plan, check it against the spec with fresh eyes:
 
 Fix inline; no re-review.
 
-> v0: plan-level cross-model review is **deferred** (it is ground-truth-free; superpowers' own data showed no gain for same-model plan review). Inline self-review only. The cross-model gates run at code-review time, where a real diff exists.
+> v0: plan-level cross-model review is **deferred** (it is ground-truth-free; superpowers' own data showed no gain for same-model plan review). Inline self-review only. The cross-model gates run at code-review time, where a real committed diff exists.
 
 ## Execution handoff
 
-Default to **subagent-driven** execution: the orchestrator dispatches `@fixer` per task, with per-task `@reviewer` review (see the `requesting-code-review` skill). No execution-mode question in automated mode. Then proceed via the gated-workflow skill.
+Default to **subagent-driven** execution: the orchestrator dispatches `@fixer` per task (implement → test → commit → self-review), then the two-stage per-task review (`@reviewer`: spec-compliance, then code-quality). Then proceed via the gated-workflow skill.
